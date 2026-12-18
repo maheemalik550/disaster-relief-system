@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReliefOps | Disaster Resource Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><i data-lucide="heart-pulse"></i></div>
+      <div><strong>ReliefOps</strong><span>Control Center</span></div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-page="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+      <button class="nav-item" data-page="requests"><i data-lucide="clipboard-list"></i><span>Relief Requests</span><b id="navPending">0</b></button>
+      <button class="nav-item" data-page="inventory"><i data-lucide="package-open"></i><span>Inventory</span></button>
+      <button class="nav-item" data-page="priority"><i data-lucide="list-ordered"></i><span>Priority Queue</span></button>
+      <button class="nav-item" data-page="allocation"><i data-lucide="truck"></i><span>Allocation</span></button>
+      <button class="nav-item" data-page="history"><i data-lucide="history"></i><span>Allocation History</span></button>
+      <button class="nav-item" data-page="search"><i data-lucide="search"></i><span>Search Records</span></button>
+      <div class="nav-divider"></div>
+      <button class="nav-item" data-page="analysis"><i data-lucide="chart-no-axes-combined"></i><span>Algorithm Analysis</span></button>
+      <button class="nav-item" data-page="about"><i data-lucide="circle-help"></i><span>About Project</span></button>
+    </nav>
+    <div class="operator">
+      <div class="avatar">AM</div>
+      <div><strong>AOA Operator</strong><span><i></i> System online</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn"><i data-lucide="menu"></i></button>
+      <div class="topbar-title">
+        <span id="breadcrumb">Operations / Overview</span>
+        <strong id="pageTitle">Emergency Dashboard</strong>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" title="Refresh" id="refreshBtn"><i data-lucide="rotate-cw"></i></button>
+        <button class="primary-btn" id="newRequestBtn"><i data-lucide="plus"></i> New Request</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="page active" id="dashboardPage">
+        <div class="section-heading">
+          <div><p>Live operations overview</p><h1>Response dashboard</h1></div>
+          <div class="status-chip"><i></i> Last updated <span id="updatedTime">just now</span></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon blue"><i data-lucide="inbox"></i></div><div><span>Total requests</span><strong id="totalRequests">0</strong><small>All registered requests</small></div></article>
+          <article class="stat-card"><div class="stat-icon amber"><i data-lucide="clock-3"></i></div><div><span>Pending</span><strong id="pendingRequests">0</strong><small>Awaiting allocation</small></div></article>
+          <article class="stat-card"><div class="stat-icon green"><i data-lucide="circle-check"></i></div><div><span>Completed</span><strong id="completedRequests">0</strong><small>Fully supplied areas</small></article>
+          <article class="stat-card"><div class="stat-icon red"><i data-lucide="boxes"></i></div><div><span>Available stock</span><strong id="availableResources">0</strong><small>Across all resources</small></div></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel inventory-panel">
+            <div class="panel-header"><div><p>Stock status</p><h2>Resource inventory</h2></div><button class="text-btn" data-go="inventory">View inventory <i data-lucide="arrow-right"></i></button></div>
+            <div id="inventoryChart" class="inventory-chart"></div>
+          </article>
+          <article class="panel activity-panel">
+            <div class="panel-header"><div><p>Latest updates</p><h2>Recent activity</h2></div></div>
+            <div id="recentActivity" class="activity-list"></div>
+          </article>
+        </div>
+        <article class="panel urgent-panel">
+          <div class="panel-header"><div><p>Max-heap processing order</p><h2>Highest priority requests</h2></div><button class="text-btn" data-go="priority">View queue <i data-lucide="arrow-right"></i></button></div>
+          <div class="table-wrap"><table><thead><tr><th>Request</th><th>Affected area</th><th>Resource</th><th>Needed</th><th>Priority</th><th>Status</th><th></th></tr></thead><tbody id="urgentTable"></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="page" id="requestsPage">
+        <div class="section-heading"><div><p>Request management</p><h1>Relief requests</h1></div><button class="primary-btn" data-open-request><i data-lucide="plus"></i> Add Request</button></div>
+        <article class="panel"><div class="panel-header"><div class="filters"><input class="search-input" id="requestFilter" placeholder="Search area, ID or resource..."><select id="statusFilter"><option value="">All statuses</option><option>Pending</option><option>Partial</option><option>Completed</option></select></div></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Affected area</th><th>Resource</th><th>Quantity</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead><tbody id="requestsTable"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="inventoryPage">
+        <div class="section-heading"><div><p>Stock control</p><h1>Resource inventory</h1></div><button class="primary-btn" id="addInventoryBtn"><i data-lucide="plus"></i> Add Resource</button></div>
+        <div class="inventory-cards" id="inventoryCards"></div>
+      </section>
+
+      <section class="page" id="priorityPage">
+        <div class="section-heading"><div><p>Heap processing order</p><h1>Priority queue</h1></div><button class="primary-btn" id="processNextBtn"><i data-lucide="play"></i> Process Highest</button></div>
+        <article class="panel"><div class="panel-header"><div><p>Next items are removed by priority</p><h2>Urgency ranking</h2></div></div><div class="queue-list" id="priorityQueue"></div></article>
+      </section>
+
+      <section class="page" id="allocationPage">
+        <div class="section-heading"><div><p>Supply distribution</p><h1>Resource allocation</h1></div></div>
+        <div class="allocation-layout">
+          <article class="panel"><div class="panel-header"><div><p>Pending relief</p><h2>Select a request</h2></div></div><div class="allocation-list" id="allocationList"></div></article>
+          <article class="panel allocation-summary"><div class="panel-header"><div><p>Selected request</p><h2>Allocation preview</h2></div></div><div id="allocationPreview"><div class="empty-state"><i data-lucide="mouse-pointer-2"></i><strong>Select a request</strong><span>Allocation details will appear here.</span></div></div></article>
+        </div>
+      </section>
+
+      <section class="page" id="historyPage">
+        <div class="section-heading"><div><p>Distribution log</p><h1>Allocation history</h1></div></div>
+        <article class="panel"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Request</th><th>Affected area</th><th>Resource</th><th>Allocated</th><th>Status</th><th>Date</th></tr></thead><tbody id="historyTable"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="searchPage">
+        <div class="section-heading"><div><p>Binary search lookup</p><h1>Search requests</h1></div></div>
+        <article class="panel search-panel"><div class="search-row"><input id="searchInput" placeholder="Enter request ID, e.g. REQ-1001"><button class="primary-btn" id="searchBtn" type="button" onclick="searchRequest()"><i data-lucide="search"></i> Search</button></div><div id="searchResult"></div></article>
+      </section>
+
+      <section class="page" id="analysisPage">
+        <div class="section-heading"><div><p>AOA performance lab</p><h1>Algorithm analysis</h1></div><div class="experiment-controls"><select id="experimentSize"><option value="100">100 records</option><option value="500">500 records</option><option value="1000" selected>1,000 records</option><option value="5000">5,000 records</option><option value="10000">10,000 records</option></select><button class="primary-btn" id="runExperimentBtn"><i data-lucide="play"></i> Run Experiment</button></div></div>
+        <div class="analysis-grid" id="analysisCards"></div>
+        <div class="dashboard-grid analysis-bottom"><article class="panel"><div class="panel-header"><div><p>Identical dataset</p><h2>Execution time comparison</h2></div></div><canvas id="performanceChart" height="260"></canvas></article><article class="panel"><div class="panel-header"><div><p>Theoretical reference</p><h2>Complexity summary</h2></div></div><div class="complexity-list"><div><strong>Max Heap</strong><span>Heap insert/pop</span><b>O(log n)</b></div><div><strong>Merge Sort</strong><span>Divide and conquer</span><b>O(n log n)</b></div><div><strong>Binary Search</strong><span>Sorted ID lookup</span><b>O(log n)</b></div><div><strong>Hash Table</strong><span>Direct ID indexing</span><b>Expected O(1)</b></div></div></article></div>
+      </section>
+
+      <section class="page" id="aboutPage">
+        <div class="section-heading"><div><p>Project information</p><h1>Smart Disaster Relief System</h1></div></div>
+        <div class="about-grid"><article class="panel about-main"><div class="project-emblem"><i data-lucide="heart-pulse"></i></div><h2>Purpose</h2><p>This application prioritizes disaster relief requests and allocates limited resources fairly according to urgency. It demonstrates heap operations, merge sorting, binary search, hashing concepts, and performance measurement within a complete working system.</p><div class="tech-tags"><span>Node.js</span><span>Express</span><span>SQLite</span><span>Vanilla JavaScript</span></div></article><article class="panel"><h2>Algorithm mapping</h2><div class="mapping-list"><div><b>Max Heap</b><span>Priority Queue and next-request processing</span></div><div><b>Merge Sort</b><span>Descending urgency ordering</span></div><div><b>Binary Search</b><span>Sorted request ID lookup</span></div><div><b>Hash Index</b><span>Fast ID slot calculation</span></div></div></article></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="requestModal"><div class="modal"><div class="modal-header"><div><p>Relief management</p><h2 id="requestModalTitle">Create relief request</h2></div><button class="icon-btn" data-close-modal><i data-lucide="x"></i></button></div><form id="requestForm"><input type="hidden" id="requestEditId"><div class="form-grid"><label>Request ID<input id="requestId" placeholder="REQ-1006" required></label><label>Affected area<input id="requestArea" placeholder="Central District" required></label><label>Location<input id="requestLocation" placeholder="Sector 4" required></label><label>Resource<select id="requestResource"><option>Food</option><option>Water</option><option>Medicine</option><option>Blankets</option><option>Shelter Kits</option></select></label><label>Required quantity<input id="requestQuantity" type="number" min="1" placeholder="100" required></label><label>Priority score<input id="requestPriority" type="number" min="1" max="100" placeholder="85" required></label></div><label>Operational notes<textarea id="requestNotes" rows="3" placeholder="Critical situation details..."></textarea></label><div class="modal-actions"><button type="button" class="secondary-btn" data-close-modal>Cancel</button><button type="submit" class="primary-btn">Save Request</button></div></form></div></div>
+  <div class="modal-backdrop" id="inventoryModal"><div class="modal small-modal"><div class="modal-header"><div><p>Stock management</p><h2 id="inventoryModalTitle">Add resource</h2></div><button class="icon-btn" data-close-modal><i data-lucide="x"></i></button></div><form id="inventoryForm"><input type="hidden" id="inventoryEditId"><div class="form-grid"><label>Resource name<input id="inventoryName" placeholder="Tents" required></label><label>Available quantity<input id="inventoryAvailable" type="number" min="0" required></label><label>Unit<select id="inventoryUnit"><option value="units">units</option><option value="kg">kg</option><option value="litres">litres</option><option value="kits">kits</option></select></label></div><div class="modal-actions"><button type="button" class="secondary-btn" data-close-modal>Cancel</button><button type="submit" class="primary-btn">Save Resource</button></div></form></div></div>
+  <div class="toast" id="toast"><i data-lucide="circle-check"></i><span></span></div>
+  <script src="app.js"></script>
+</body>
+</html>
